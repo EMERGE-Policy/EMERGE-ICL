@@ -1,0 +1,10 @@
+{
+  "artifact_version": "1.0.0",
+  "source_reference": "EMERGE-ICL 1.0.0; experiment.json identifies each evaluation run",
+  "profiles": {
+    "robodojo": {
+      "agent": "configs/robodojo/agent.json",
+      "driver": "configs/robodojo/driver.json"
+    }
+  }
+}
