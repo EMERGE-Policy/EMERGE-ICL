@@ -1,0 +1,536 @@
+<!DOCTYPE HTML>
+<html lang="en">
+	<head>
+		<title>EMERGE-ICL</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="EMERGE-ICL introduces a unified interaction context and propose-preview-review-execute loop for robot-use agent systems with frozen multimodal agents and VLA policies." />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="EMERGE-ICL: A Unified Interaction Context for Robot Use Agent Systems" />
+		<meta property="og:description" content="A unified interaction context and geometric motion preview framework that enables frozen multimodal agents to review, shorten, or locally correct frozen VLA proposals." />
+		<meta property="og:url" content="https://emerge-policy.github.io/EMERGE-ICL/" />
+		<meta property="og:image" content="https://emerge-policy.github.io/EMERGE-ICL/images/paper/method.png" />
+		<meta property="og:image:alt" content="Overview of EMERGE-ICL control cycle and unified interaction context" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="EMERGE-ICL: A Unified Interaction Context for Robot Use Agent Systems" />
+		<meta name="twitter:description" content="A unified interaction context and geometric motion preview framework for robot-use agent systems." />
+		<meta name="twitter:image" content="https://emerge-policy.github.io/EMERGE-ICL/images/paper/method.png" />
+
+		<link rel="canonical" href="https://emerge-policy.github.io/EMERGE-ICL/" />
+		<link rel="icon" type="image/png" href="images/paper/emerge-logo.png" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="assets/css/phai.css" />
+	</head>
+	<body id="top">
+		<main id="main">
+			<header class="masthead">
+				<div class="title-lockup">
+					<div class="hero-mark">
+						<img src="images/paper/emerge-logo.png" alt="EMERGE-ICL logo" />
+					</div>
+					<h1 class="title">EMERGE-ICL:</h1>
+				</div>
+				<h2 class="subtitle">A Unified Interaction Context for Robot Use Agent Systems</h2>
+
+				<p class="authors">
+					Ziyang Chen<sup>*,1</sup>, Longfei Li<sup>*</sup>, Fan Du<sup>*,2</sup>, Qingchi Yu<sup>1</sup>,<br />
+					Xinrun Xu<sup>1</sup>, Bin Qian<sup>1</sup>, Enqiao Lu<sup>3</sup>, Qiang Du<sup>1</sup>,<br />
+					Zhirui Fang<sup>4,&dagger;</sup>, Shuyan Li<sup>1</sup>, Weijian Deng<sup>1</sup>, Xiu Li<sup>1</sup><span class="corresponding-mark" title="Corresponding author" aria-label="Corresponding author">&#9993;</span>
+				</p>
+				<p class="affiliations">
+					<span class="affiliation-line">
+						<span class="affiliation-item affiliation-1"><sup>1</sup> Tsinghua University</span>
+						<span class="affiliation-item affiliation-2"><sup>2</sup> Southern University of Science and Technology</span>
+					</span>
+					<span class="affiliation-line">
+						<span class="affiliation-item affiliation-3"><sup>3</sup> The Chinese University of Hong Kong, Shenzhen</span>
+						<span class="affiliation-item affiliation-4"><sup>4</sup> Nanyang Technological University</span>
+					</span>
+				</p>
+				<p class="contribution">
+					<sup>*</sup> Equal contribution &nbsp;
+					<sup>&dagger;</sup> Project leader &nbsp;
+					<span class="corresponding-mark legend-mark" title="Corresponding author" aria-label="Corresponding author">&#9993;</span> Corresponding author
+				</p>
+
+				<div class="logo-row institution-logos" aria-label="Affiliated institutions">
+					<img src="logos/01_tsinghua_university.png" alt="Tsinghua University" />
+					<img src="logos/02_sustech.png" alt="Southern University of Science and Technology" />
+					<img src="logos/03_cuhk_shenzhen.png" alt="The Chinese University of Hong Kong, Shenzhen" />
+					<img src="logos/04_nanyang_technological_university.png" alt="Nanyang Technological University" />
+				</div>
+
+				<div class="links">
+					<a href="https://github.com/EMERGE-Policy/EMERGE-ICL" class="button special icon fa-github" target="_blank" rel="noopener noreferrer">Code</a>
+					<a href="#abstract" class="button icon fa-file-text-o">Paper Overview</a>
+					<a href="https://emerge-policy.github.io/EMERGE-Policy/" class="button icon fa-sitemap" target="_blank" rel="noopener noreferrer">EMERGE-Policy</a>
+					<a href="https://thusigsiclab.github.io/thu.github.io/" class="button icon fa-external-link" target="_blank" rel="noopener noreferrer">THU IC Lab</a>
+				</div>
+			</header>
+
+			<h3 class="video-section-title">RoboDojo Video Demonstrations</h3>
+			<div class="robodojo-video-grid" aria-label="RoboDojo video demonstrations">
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Organize the table">
+						<source src="videos/robodojo/organize_table.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Organize the table</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Classify objects by language">
+						<source src="videos/robodojo/classify_objects_by_language.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Classify by language</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Imitate sorting sequence">
+						<source src="videos/robodojo/imitate_sorting_sequence.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Imitate sorting sequence</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Arrange largest number">
+						<source src="videos/robodojo/arrange_largest_number.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Arrange largest number</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Arrange largest number random">
+						<source src="videos/robodojo/arrange_largest_number_random.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Arrange largest number (random)</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Pack objects into a box random">
+						<source src="videos/robodojo/pack_objects_into_box_random.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Pack objects into a box (random)</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Classify objects">
+						<source src="videos/robodojo/classify_objects.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Classify objects</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Build tower">
+						<source src="videos/robodojo/build_tower.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Build tower</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Make a Kong in Mahjong">
+						<source src="videos/robodojo/make_kong.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Make a Kong in Mahjong</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Fold clothes">
+						<source src="videos/robodojo/fold_clothes.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Fold clothes</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Fold clothes random">
+						<source src="videos/robodojo/fold_clothes_random.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Fold clothes (random)</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="Put bottles in a bin">
+						<source src="videos/robodojo/put_bottles_into_dustbin.mp4" type="video/mp4" />
+					</video>
+					<figcaption>Put bottles in a bin</figcaption>
+				</figure>
+			</div>
+
+			<h3 class="video-section-title">LIBERO Demonstrations</h3>
+			<div class="libero-video-grid" aria-label="LIBERO demonstrations">
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Spatial bowl next to ramekin">
+						<source src="videos/libero/spatial_01.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Spatial &middot; Bowl next to ramekin</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Spatial bowl on cookie box">
+						<source src="videos/libero/spatial_02.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Spatial &middot; Bowl on cookie box</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Object alphabet soup to basket">
+						<source src="videos/libero/object_01.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Object &middot; Alphabet soup to basket</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Object salad dressing to basket">
+						<source src="videos/libero/object_02.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Object &middot; Salad dressing to basket</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Goal open middle drawer">
+						<source src="videos/libero/goal_01.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Goal &middot; Open middle drawer</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Goal put bowl in top drawer">
+						<source src="videos/libero/goal_02.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Goal &middot; Put bowl in top drawer</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Long soup and tomato sauce">
+						<source src="videos/libero/long_01.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Long &middot; Soup &amp; tomato sauce</figcaption>
+				</figure>
+				<figure class="robodojo-clip">
+					<video controls autoplay muted loop playsinline preload="metadata" aria-label="LIBERO-Long turn on stove and place moka pot">
+						<source src="videos/libero/long_02.mp4" type="video/mp4" />
+					</video>
+					<figcaption>LIBERO-Long &middot; Stove &amp; moka pot</figcaption>
+				</figure>
+			</div>
+
+			<nav class="paper-nav" aria-label="Page sections">
+				<a href="#abstract">Abstract</a>
+				<a href="#method">Method</a>
+				<a href="#results">Results</a>
+				<a href="#deployment">Real-World</a>
+				<a href="#analysis">Case Studies</a>
+				<a href="#conclusion">Conclusion</a>
+			</nav>
+
+			<figure class="paper-figure teaser">
+				<img src="images/paper/method.png" alt="Overview of EMERGE-ICL showing (a) the RUA Control Cycle and (b) the Unified Interaction Context." />
+				<figcaption>Overview of EMERGE-ICL. (a) The agent reviews a candidate action using its geometric preview and evidence from preceding execution before selecting commands for the controller; execution feedback and the next observation close the control cycle. (b) Offline references and online interactions share a cycle-level representation for retrieval, preserving links among observations, proposals, previews, reviews, decisions, and execution receipts together with source and temporal metadata.</figcaption>
+			</figure>
+
+			<section id="abstract" class="paper-section">
+				<h3>Abstract</h3>
+				<p class="lead">
+					A pretrained vision-language-action (VLA) policy may propose transporting an object even when the
+					preceding grasp fails. A robot-use agent therefore needs to check what happened before deciding how
+					to execute the next action. We introduce <strong>EMERGE-ICL</strong>, a framework that uses reference
+					examples and the robot's execution history to guide these decisions.
+				</p>
+				<p>
+					Its unified interaction context records what the robot observes, what action is proposed, what is
+					executed, and what happens afterward. Reference examples show how actions unfold across a task, while
+					online history provides evidence of progress and failures in the current episode. Before execution,
+					the system draws the proposed robot path on the current image. A multimodal agent uses this preview
+					and interaction records to assess the preceding outcome and proposed motion, then chooses how much of
+					the proposed sequence to execute, makes a local correction, or directly commands a geometric movement.
+				</p>
+				<p>
+					Execution feedback and new observations update the context for later decisions. Both the agent and
+					VLA policy remain frozen; adaptation occurs through context. On ten RoboDojo tasks, EMERGE-ICL
+					achieves a mean progress score of <strong>69.90</strong>, compared with 62.60 for GPT-as-Policy
+					Hybrid, and reaches <strong>98.3%</strong> success over 2,000 LIBERO episodes.
+				</p>
+			</section>
+
+			<section class="paper-section">
+				<h3>Core Design</h3>
+				<div class="insight-grid">
+					<article class="insight-card">
+						<span class="insight-number">01</span>
+						<h4>Unified interaction context</h4>
+						<p>Organizes offline demonstrations and online rollout history in one cycle schema linking observations, proposals, previews, reviews, decisions, and controller receipts.</p>
+					</article>
+					<article class="insight-card">
+						<span class="insight-number">02</span>
+						<h4>Geometric motion preview</h4>
+						<p>Projects the commanded robot trajectory and gripper events onto the current RGB view deterministically, without simulating object dynamics or adding an agent call.</p>
+					</article>
+					<article class="insight-card">
+						<span class="insight-number">03</span>
+						<h4>Context-guided action review</h4>
+						<p>With both the multimodal agent and VLA frozen, pre-execution review selects an execution prefix, applies bounded local corrections, or switches to geometric control.</p>
+					</article>
+				</div>
+			</section>
+
+			<section id="method" class="paper-section">
+				<h3>Method</h3>
+				<p>
+					At each decision round <em>t</em>, EMERGE-ICL receives observation
+					<strong><em>o</em><sub>t</sub> = (<em>I</em><sub>t</sub>, <em>s</em><sub>t</sub>, <em>n</em><sub>t</sub>, &sigma;<sub>t</sub>)</strong>
+					and prepares a candidate action <strong><em>a</em><sub>t</sub><sup>c</sup></strong> from the frozen
+					&pi;<sub>0.5</sub> VLA policy or a geometric tool via a <code>prepare_only</code> call that does not
+					advance the environment. An embodiment-specific adapter renders the geometric preview
+					<strong><em>p</em><sub>t</sub> = Preview<sub>e</sub>(<em>o</em><sub>t</sub>, <em>a</em><sub>t</sub><sup>c</sup>)</strong>,
+					and the frozen multimodal agent jointly outputs a structured review and execution decision
+					<strong>(<em>r</em><sub>t</sub>, <em>d</em><sub>t</sub>)</strong>. The controller executes
+					<strong><em>d</em><sub>t</sub></strong> and returns an execution receipt <strong><em>z</em><sub>t</sub></strong>
+					along with the next observation <strong><em>o</em><sub>t+1</sub></strong>:
+				</p>
+				<p class="equation-banner">
+					<strong><em>o</em><sub>t</sub> &rarr; <em>a</em><sub>t</sub><sup>c</sup> &rarr; <em>p</em><sub>t</sub> &rarr; (<em>r</em><sub>t</sub>, <em>d</em><sub>t</sub>) &rarr; <em>z</em><sub>t</sub> &rarr; <em>o</em><sub>t+1</sub></strong>
+				</p>
+
+				<div class="feature-grid">
+					<article class="feature-card">
+						<div class="feature-icon">&#9678;</div>
+						<h4>RUA Control Cycle</h4>
+						<p>Separates proposal from execution so the agent inspects the exact prepared candidate before the robot moves.</p>
+						<ul>
+							<li>Frozen GPT-6 Astra + frozen &pi;<sub>0.5</sub></li>
+							<li><code>prepare_only</code> candidate retention</li>
+							<li>Bounded corrections: 1&ndash;5 steps, &le;0.05 m, &le;0.35 rad</li>
+						</ul>
+					</article>
+					<article class="feature-card">
+						<div class="feature-icon">&#9672;</div>
+						<h4>Unified Cycle Schema</h4>
+						<p>Stores offline reference cycles and online interactions as <code>c_t = (o_t, a_t^c, p_t, r_t, d_t, z_t, o_{t+1}; m_t)</code>.</p>
+						<ul>
+							<li>Distinguishes proposal, decision, and receipt</li>
+							<li>Dual review: past outcome + candidate fit</li>
+							<li>Retains delayed physical effects &amp; slips</li>
+						</ul>
+					</article>
+					<article class="feature-card">
+						<div class="feature-icon">&#9671;</div>
+						<h4>Bounded Working Context</h4>
+						<p>Assembles proposal context <em>C</em><sub>t</sub><sup>prop</sup> and review context <em>C</em><sub>t</sub><sup>review</sup> within the multimodal budget.</p>
+						<ul>
+							<li>Prioritizes recent execution evidence</li>
+							<li>Preserves source &amp; temporal metadata</li>
+							<li>Embodiment adapters for RoboDojo &amp; LIBERO</li>
+						</ul>
+					</article>
+				</div>
+			</section>
+
+			<section id="results" class="paper-section">
+				<h3>Results</h3>
+				<p>
+					We evaluate EMERGE-ICL on ten RoboDojo manipulation tasks (50 episodes across five initial states per
+					task) and across all four Standard LIBERO suites (2,000 episodes total), using frozen GPT-6 Astra as
+					the multimodal agent and frozen &pi;<sub>0.5</sub> as the VLA backend.
+				</p>
+				<div class="metric-grid">
+					<div class="metric"><strong>69.90</strong><span>RoboDojo mean<br />progress (10 tasks)</span></div>
+					<div class="metric"><strong>98.3%</strong><span>LIBERO success<br />(2,000 episodes)</span></div>
+					<div class="metric"><strong>+3.2%</strong><span>LIBERO-Long gain<br />over &pi;<sub>0.5</sub></span></div>
+					<div class="metric"><strong>92%</strong><span>Real-robot test-tube<br />(91% towel folding)</span></div>
+					<div class="metric"><strong>&minus;11.3%</strong><span>Control steps<br />with preview</span></div>
+				</div>
+
+				<h4 class="subsection-title">RoboDojo Comparison and Component Ablations</h4>
+				<div class="table-wrap">
+					<table class="results-table compact-table">
+						<thead>
+							<tr>
+								<th rowspan="2">Task</th>
+								<th rowspan="2">&pi;<sub>0.5</sub></th>
+								<th colspan="2">GPT-as-Policy</th>
+								<th colspan="2">RoboICL</th>
+								<th rowspan="2">Physical<br />RSI</th>
+								<th colspan="2">Decision-flow</th>
+								<th colspan="2">Preview</th>
+								<th rowspan="2">EMERGE-ICL</th>
+							</tr>
+							<tr>
+								<th>Direct</th>
+								<th>Hybrid</th>
+								<th>0-shot</th>
+								<th>1-shot</th>
+								<th>G2</th>
+								<th>G3</th>
+								<th>P2</th>
+								<th>P3</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr><td>Organize the table</td><td>23.33</td><td>30.00</td><td>60.00</td><td>45.00</td><td>50.00</td><td>27.33</td><td>40.00</td><td>70.00</td><td>80.00</td><td>75.00</td><td class="best">70.00</td></tr>
+							<tr><td>Classify by language</td><td>0.60</td><td>60.00</td><td>38.00</td><td>44.00</td><td>44.00<sup>&dagger;</sup></td><td>20.93</td><td>2.00</td><td>46.00</td><td>88.00</td><td>70.00</td><td>44.00</td></tr>
+							<tr><td>Imitate sorting sequence</td><td>1.60</td><td>0.00</td><td>53.00</td><td>90.00</td><td>90.00</td><td>1.10</td><td>46.00</td><td>32.00</td><td>67.00</td><td>60.00</td><td>73.00</td></tr>
+							<tr><td>Arrange largest number<sup>*</sup></td><td>2.29</td><td>57.00</td><td>50.00</td><td>71.00</td><td>58.00</td><td>21.03</td><td>14.00</td><td>52.00</td><td>50.00</td><td>52.00</td><td>51.00</td></tr>
+							<tr><td>Pack objects into a box<sup>*</sup></td><td>18.36</td><td>50.00</td><td>50.00</td><td>16.00</td><td>36.00</td><td>19.55</td><td>32.00</td><td>42.00</td><td>17.00</td><td>45.00</td><td>35.00</td></tr>
+							<tr><td>Classify objects</td><td>24.67</td><td>100.00</td><td>71.00</td><td>100.00</td><td>71.00</td><td>55.83</td><td>100.00</td><td>76.00</td><td>83.00</td><td>68.00</td><td class="best">100.00</td></tr>
+							<tr><td>Build Tower</td><td>37.73</td><td>12.00</td><td>64.00</td><td>16.00</td><td>100.00</td><td>37.13</td><td>46.00</td><td>82.00</td><td>100.00</td><td>82.00</td><td>66.00</td></tr>
+							<tr><td>Make a Kong in Mahjong</td><td>26.67</td><td>0.00</td><td>40.00</td><td>0.00</td><td>0.00</td><td>82.00</td><td>40.00</td><td>80.00</td><td>60.00</td><td>60.00</td><td>60.00</td></tr>
+							<tr><td>Fold clothes<sup>*</sup></td><td>29.12</td><td>40.00</td><td>100.00</td><td>4.00</td><td>84.00</td><td>45.60</td><td>100.00</td><td>84.00</td><td>52.00</td><td>84.00</td><td class="best">100.00</td></tr>
+							<tr><td>Put bottles in a bin</td><td>79.93</td><td>36.00</td><td>100.00</td><td>70.00</td><td>73.00</td><td>83.70</td><td>100.00</td><td>100.00</td><td>100.00</td><td>100.00</td><td class="best">100.00</td></tr>
+							<tr class="highlight-row"><td>Overall</td><td>24.43</td><td>38.50</td><td>62.60</td><td>45.60</td><td>60.60</td><td>39.42</td><td>52.00</td><td>66.40</td><td>69.70</td><td>69.60</td><td class="best">69.90</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="media-caption">
+					Mean progress scores (0&ndash;100; higher is better) across ten RoboDojo tasks. EMERGE-ICL (full G1/P1)
+					achieves 60% complete-task success (30/50) and 69.90 mean progress. G2 removes preview and independent
+					review/decision (46% success, 52.0 progress); G3 replaces proposal with a default VLA candidate (52%
+					success, 66.4 progress); P2 removes only the visual overlay (60% success, 69.7 progress); P3 removes
+					derived geometric preview information (52% success, 69.6 progress).
+				</p>
+
+				<h4 class="subsection-title">Standard LIBERO Suites (2,000 Episodes)</h4>
+				<div class="table-wrap">
+					<table class="results-table">
+						<thead>
+							<tr><th>Method</th><th>Goal</th><th>Spatial</th><th>Object</th><th>Long</th><th>Average</th></tr>
+						</thead>
+						<tbody>
+							<tr class="table-group"><th colspan="6">End-to-end policies and world-action models</th></tr>
+							<tr><td>OpenVLA</td><td>79.2</td><td>84.7</td><td>88.4</td><td>53.7</td><td>76.5</td></tr>
+							<tr><td>&pi;<sub>0</sub></td><td>95.8</td><td>96.8</td><td>98.8</td><td>85.2</td><td>94.2</td></tr>
+							<tr><td>&pi;<sub>0.5</sub></td><td>98.0</td><td>98.8</td><td>98.2</td><td>92.4</td><td>96.8</td></tr>
+							<tr><td>AtomicVLA<sup>*</sup></td><td>97.2</td><td>98.8</td><td>98.8</td><td>96.2</td><td>97.8</td></tr>
+							<tr><td>Cosmos Policy</td><td>98.2</td><td>98.1</td><td class="best">100.0</td><td>97.6</td><td>98.5</td></tr>
+							<tr class="table-group"><th colspan="6">Harness-based robot-use agents</th></tr>
+							<tr><td>Harness VLA (CC)</td><td>94.0</td><td>97.0</td><td class="best">100.0</td><td>93.0</td><td>96.0</td></tr>
+							<tr><td>RoboHarness</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>98.7</td></tr>
+							<tr><td>EMERGE-Policy</td><td>98.2</td><td>99.2</td><td class="best">100.0</td><td class="best">97.8</td><td class="best">98.8</td></tr>
+							<tr class="highlight-row">
+								<td>EMERGE-ICL</td>
+								<td class="best">98.8 <span class="delta positive">(+0.8)</span></td>
+								<td class="best">99.4 <span class="delta positive">(+0.6)</span></td>
+								<td>99.4 <span class="delta positive">(+1.2)</span></td>
+								<td>95.6 <span class="delta positive">(+3.2)</span></td>
+								<td>98.3 <span class="delta positive">(+1.5)</span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="media-caption">
+					Success rates (%) on Standard LIBERO suites. Gains in parentheses are relative to the frozen
+					&pi;<sub>0.5</sub> baseline. EMERGE-ICL improves on every suite, achieving the highest listed scores
+					on Goal (98.8%) and Spatial (99.4%) and its largest gain on Long (+3.2 pp).
+				</p>
+
+				<h4 class="subsection-title">Execution Efficiency</h4>
+				<p>
+					Across all ten RoboDojo tasks, the full EMERGE-ICL loop (G1) completes episodes faster than G2
+					(<strong>48.3 min</strong> vs. 70.2 min episode time; 39.54 min vs. 60.6 min LLM time) while raising
+					task success from 46% to <strong>60%</strong>. On the three-task efficiency benchmark (Build Tower,
+					Classify Objects, Put Bottles into Dustbin), G3 uses <strong>2.541M tokens/episode</strong>&mdash;30.2%
+					fewer than zero-shot RoboICL (3.639M) and 45.3% fewer than one-shot RoboICL (4.643M).
+				</p>
+			</section>
+
+			<section id="deployment" class="paper-section">
+				<h3>Real-World Deployment</h3>
+				<p>
+					We evaluate EMERGE-ICL on a physical manipulation platform across two multi-stage tasks&mdash;<strong>Towel
+					Folding</strong> (folding a purple towel twice into a quarter) and <strong>Test-Tube Transfer</strong>
+					(transferring two test tubes from a rack into a holder)&mdash;with 100 real-world trials per task.
+					EMERGE-ICL reaches <strong>91%</strong> on towel folding and <strong>92%</strong> on test-tube
+					transfer, outperforming the direct &pi;<sub>0.5</sub> baseline (82% and 78%, respectively).
+				</p>
+				<figure class="paper-figure">
+					<img src="images/paper/real_world.png" alt="Context-guided action review on physical robots for towel folding and test-tube transfer." />
+					<figcaption>Context-guided action review on physical robots. (a) Folding a towel twice: review flags an off-track folded-edge candidate and applies a 5-step local correction (&Delta;x = &minus;0.05 m) before resuming &pi;<sub>0.5</sub>. (b) Transferring two test tubes: review detects a tilted tube during insertion and applies a bounded local correction before completing both transfers.</figcaption>
+				</figure>
+				<figure class="paper-figure">
+					<img src="images/paper/real_world_rates.png" alt="Stage-wise task completion rates and disturbance robustness across object size, camera viewpoint, and random placement." />
+					<figcaption>Real-robot sub-task completion and robustness analysis (100 trials per condition). Left: stage-wise completion under nominal conditions for (a) towel folding and (b) test-tube transfer. Right: robustness under &minus;20% object size variation, camera viewpoint change, and randomized initial placement.</figcaption>
+				</figure>
+				<div class="disturbance-list">
+					<span><strong>91% / 92%</strong> nominal success<br />(vs. 82% / 78% &pi;<sub>0.5</sub>)</span>
+					<span><strong>86% / 84%</strong> &minus;20% object<br />size variation</span>
+					<span><strong>85% / 87%</strong> camera<br />viewpoint change</span>
+					<span><strong>83% / 85%</strong> randomized<br />initial placement</span>
+				</div>
+			</section>
+
+			<section id="analysis" class="paper-section">
+				<h3>Mechanism Analysis &amp; Case Studies</h3>
+
+				<h4 class="subsection-title">Trajectory preview enables earlier correction</h4>
+				<p>
+					In <code>arrange_largest_number</code>, the robot must place digit &ldquo;6&rdquo; upright on the
+					leftmost pad. Without preview, the agent accepts a 12-step transfer and only discovers the lateral
+					offset afterward, requiring a post-hoc geometric shift (62 control steps). With geometric preview,
+					the projected release point immediately reveals a 6 cm offset before lowering, prompting a bounded
+					5-step leftward adjustment (&Delta;x = &minus;0.05 m) and completing the same segment in <strong>55
+					control steps</strong> (<strong>11.3% fewer steps</strong>).
+				</p>
+				<figure class="paper-figure">
+					<img src="images/paper/case_study_preview.png" alt="Comparison of digit-6 placement without versus with trajectory preview." />
+					<figcaption>Trajectory preview enables earlier correction in a number-arrangement rollout. Left: without preview, review detects the lateral deviation after transfer (62 steps). Right: with preview, the projected release location reveals the mismatch before lowering and release, enabling an early local adjustment (55 steps, &minus;11.3%).</figcaption>
+				</figure>
+
+				<h4 class="subsection-title">Execution evidence guides local grasp recovery</h4>
+				<p>
+					Prospective preview reveals where a commanded motion will travel, while retrospective visual
+					evidence verifies whether physical contact succeeded. In <code>fold_clothes</code>, wrist images
+					reveal closed empty fingers on the right hem while the left hand retains the cloth. Rather than
+					letting the VLA lift an empty hand, EMERGE-ICL opens the right gripper, executes a bounded
+					<code>move_linear</code> realignment, re-closes, verifies fabric between the fingertips, and
+					resumes &pi;<sub>0.5</sub> folding.
+				</p>
+				<figure class="paper-figure">
+					<img src="images/paper/case_study_recovery.png" alt="Execution evidence guiding missed right-hem grasp recovery during cloth folding." />
+					<figcaption>Execution evidence guides local grasp recovery during cloth folding (<code>fold_clothes</code>). Wrist observations identify closed empty fingers on the right hem, triggering a targeted open&ndash;realign&ndash;close sequence; once fabric is visually verified between the fingertips, the agent resumes VLA execution.</figcaption>
+				</figure>
+
+				<h4 class="subsection-title">Task history guides grasp correction</h4>
+				<p>
+					In <code>imitate_sorting_sequence</code>, the unified interaction context preserves the demonstrated
+					target order (<em>black device &rarr; phone &rarr; watch &rarr; yellow vehicle &rarr; plush toy</em>).
+					At step 515, the candidate VLA closure point projects onto the yellow vehicle out of order. Review
+					flags the proposal as <code>off_track</code> and dispatches four 5-step open-gripper geometric
+					adjustments, aligning the gripper over the black device by step 535 so a regenerated VLA candidate
+					can execute the grasp cleanly.
+				</p>
+				<div class="compare case-compare" aria-label="Task history grasp correction comparison">
+					<div class="col">
+						<span class="col-label">Step 515 &middot; Off-track candidate</span>
+						<img src="images/paper/review/review_515.jpg" alt="Step 515 candidate projecting onto yellow vehicle out of order" />
+					</div>
+					<div class="col ours">
+						<span class="col-label">Step 535 &middot; Aligned on black device</span>
+						<img src="images/paper/review/review_535.jpg" alt="Step 535 realigned grasp over the black device" />
+					</div>
+				</div>
+				<p class="media-caption">
+					Review uses demonstrated task history to reject an out-of-order grasp on the yellow vehicle (step 515)
+					and align the gripper over the black device through four bounded geometric corrections (step 535).
+				</p>
+			</section>
+
+			<section id="conclusion" class="paper-section conclusion">
+				<h3>Conclusion</h3>
+				<p>
+					We present <strong>EMERGE-ICL</strong>, a framework that connects interaction experience with the
+					execution of frozen robot policies. A unified context links proposed actions, agent decisions,
+					controller feedback, and observed outcomes, while geometric previews make candidate motions accessible
+					to pre-execution review. Together, these components allow a frozen multimodal agent to select
+					execution horizons, apply bounded local corrections, and retain evidence for subsequent decisions.
+				</p>
+				<p>
+					Results across RoboDojo, LIBERO, and physical robot deployment demonstrate consistent gains over the
+					frozen VLA baseline, while ablations and execution traces clarify how proposal, preview, and review
+					contribute to task completion and corrective behavior. Future work will explore selective experience
+					retrieval and uncertainty-aware review to further improve reliability and efficiency across broader
+					real-world settings.
+				</p>
+			</section>
+
+			<section class="paper-section">
+				<h3>BibTeX</h3>
+				<pre><code>@article{chen2026emergeicl,
+  title   = {EMERGE-ICL: A Unified Interaction Context for Robot Use Agent Systems},
+  author  = {Chen, Ziyang and Li, Longfei and Du, Fan and Yu, Qingchi and Xu, Xinrun and Qian, Bin and Lu, Enqiao and Du, Qiang and Fang, Zhirui and Li, Shuyan and Deng, Weijian and Li, Xiu},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+			</section>
+
+		</main>
+
+		<script src="assets/js/jquery.min.js"></script>
+		<script src="assets/js/jquery.poptrox.min.js"></script>
+		<script src="assets/js/skel.min.js"></script>
+		<script src="assets/js/util.js"></script>
+		<script src="assets/js/main.js"></script>
+		<script src="assets/js/paper-nav.js"></script>
+	</body>
+</html>
