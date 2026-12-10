@@ -658,7 +658,7 @@ span.image img,
 	font-weight: 800;
 	line-height: 1.15;
 }
-.metric span {
+.metric > span {
 	display: block;
 	margin-top: 0.5em;
 	color: rgba(255,255,255,.86);
@@ -700,7 +700,7 @@ span.image img,
 	gap: 0.6em;
 	margin: 0.8em 0 1.5em;
 }
-.disturbance-list span {
+.disturbance-list > span {
 	padding: 0.7em 0.5em;
 	border: 1px solid var(--line);
 	border-radius: 10px;
@@ -1036,18 +1036,201 @@ body::after {
 	object-fit: cover;
 }
 .equation-banner {
-	margin: 1.15em auto 1.6em !important;
-	padding: 0.78em 1.2em;
-	border: 1px solid rgba(var(--accent-rgb), .18);
-	border-radius: 12px;
-	background: var(--accent-soft);
-	color: var(--accent-strong) !important;
-	font-size: 1.04rem;
+	margin: 1.25em auto 1.85em !important;
+	padding: 1.15em 1.5em 0.95em;
+	border: 1px solid rgba(var(--accent-rgb), .2);
+	border-left: 4px solid var(--accent);
+	border-radius: 14px;
+	background: linear-gradient(135deg, rgba(255, 255, 255, .94), rgba(238, 245, 252, .88));
+	box-shadow: 0 8px 24px rgba(52, 105, 157, .07);
+	color: var(--ink) !important;
 	text-align: center;
-	letter-spacing: 0.01em;
 }
-.equation-banner strong {
-	color: var(--accent-strong) !important;
+.equation-banner .equation-main .katex-display {
+	margin: 0 !important;
+	font-size: 1.18rem;
+	color: var(--accent-strong);
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+.equation-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.45em 1.1em;
+	margin-top: 0.72em;
+	padding-top: 0.65em;
+	border-top: 1px dashed rgba(var(--accent-rgb), .22);
+	font-size: 0.73rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ink-muted);
+}
+.equation-legend span {
+	position: relative;
+}
+.equation-legend span:not(:last-child)::after {
+	content: "·";
+	margin-left: 1.1em;
+	color: rgba(var(--accent-rgb), .45);
+}
+
+/* Crisp KaTeX & inline code harmonization */
+.katex {
+	font-size: 1.03em;
+}
+#main p code,
+#main li code,
+#main figcaption code,
+.pillar-formula code {
+	padding: 0.12em 0.44em;
+	margin: 0 0.06em;
+	border: 1px solid rgba(var(--accent-rgb), .2);
+	border-radius: 6px;
+	background: rgba(var(--accent-rgb), .07);
+	color: var(--accent-strong);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 0.84em;
+	font-weight: 600;
+}
+
+/* Redesigned 3-column Method Architecture Cards */
+.method-pillars {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.1em;
+	margin: 1.6em 0 2.2em;
+}
+.pillar-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding: 1.35em 1.3em 1.25em;
+	border: 1px solid rgba(var(--accent-rgb), .18);
+	border-top: 3px solid var(--pillar-accent, var(--accent));
+	border-radius: 14px;
+	background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+	box-shadow: 0 10px 26px rgba(52, 105, 157, .07);
+	transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.pillar-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 14px 32px rgba(52, 105, 157, .12);
+}
+.pillar-blue {
+	--pillar-accent: #2b7bb0;
+	--pillar-soft: rgba(43, 123, 176, .10);
+}
+.pillar-indigo {
+	--pillar-accent: #4c5fd5;
+	--pillar-soft: rgba(76, 95, 213, .10);
+}
+.pillar-teal {
+	--pillar-accent: #1d8a7e;
+	--pillar-soft: rgba(29, 138, 126, .10);
+}
+.pillar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6em;
+	margin-bottom: 0.85em;
+}
+.pillar-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.35rem;
+	height: 2.35rem;
+	border-radius: 10px;
+	background: var(--pillar-soft);
+	color: var(--pillar-accent);
+	flex-shrink: 0;
+}
+.pillar-icon svg {
+	width: 1.2rem;
+	height: 1.2rem;
+}
+.pillar-tag {
+	font-size: 0.68rem;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--pillar-accent);
+	background: var(--pillar-soft);
+	padding: 0.28em 0.68em;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+.pillar-card h4 {
+	margin: 0 0 0.42em;
+	color: var(--ink);
+	font-size: 1.06rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+.pillar-desc {
+	margin: 0 0 0.95em !important;
+	color: var(--ink-muted);
+	font-size: 0.88rem;
+	line-height: 1.56 !important;
+}
+.pillar-formula {
+	margin: auto 0 0.95em;
+	padding: 0.58em 0.72em;
+	border: 1px solid rgba(var(--accent-rgb), .16);
+	border-radius: 9px;
+	background: rgba(240, 246, 253, .78);
+	color: var(--ink);
+	font-size: 0.83rem;
+	line-height: 1.45;
+	text-align: center;
+	overflow-x: auto;
+}
+.pillar-formula .katex {
+	font-size: 0.96em;
+}
+.pillar-points {
+	list-style: none !important;
+	margin: 0 !important;
+	padding: 0.8em 0 0 !important;
+	border-top: 1px solid rgba(var(--accent-rgb), .13);
+	display: flex;
+	flex-direction: column;
+	gap: 0.48em;
+}
+.pillar-points li {
+	position: relative;
+	padding-left: 1.05em !important;
+	margin: 0 !important;
+	color: var(--ink-muted);
+	font-size: 0.82rem;
+	line-height: 1.48;
+}
+.pillar-points li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0.56em;
+	width: 0.38em;
+	height: 0.38em;
+	border-radius: 50%;
+	background: var(--pillar-accent);
+	opacity: 0.85;
+}
+
+@media (max-width: 860px) {
+	.method-pillars {
+		grid-template-columns: 1fr;
+	}
+	.equation-legend {
+		gap: 0.35em 0.7em;
+		font-size: 0.68rem;
+	}
+	.equation-legend span:not(:last-child)::after {
+		margin-left: 0.7em;
+	}
 }
 .results-table.compact-table {
 	min-width: 780px;

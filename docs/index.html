@@ -21,6 +21,9 @@
 		<link rel="icon" type="image/png" href="images/paper/emerge-logo.png" />
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/phai.css" />
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+		<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+		<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
 	</head>
 	<body id="top">
 		<main id="main">
@@ -259,50 +262,99 @@
 			<section id="method" class="paper-section">
 				<h3>Method</h3>
 				<p>
-					At each decision round <em>t</em>, EMERGE-ICL receives observation
-					<strong><em>o</em><sub>t</sub> = (<em>I</em><sub>t</sub>, <em>s</em><sub>t</sub>, <em>n</em><sub>t</sub>, &sigma;<sub>t</sub>)</strong>
-					and prepares a candidate action <strong><em>a</em><sub>t</sub><sup>c</sup></strong> from the frozen
-					&pi;<sub>0.5</sub> VLA policy or a geometric tool via a <code>prepare_only</code> call that does not
+					At each decision round \(t\), EMERGE-ICL receives observation
+					\(o_t = (I_t, s_t, n_t, \sigma_t)\)
+					and prepares a candidate action \(a_t^c\) from the frozen
+					\(\pi_{0.5}\) VLA policy or a geometric tool via a <code>prepare_only</code> call that does not
 					advance the environment. An embodiment-specific adapter renders the geometric preview
-					<strong><em>p</em><sub>t</sub> = Preview<sub>e</sub>(<em>o</em><sub>t</sub>, <em>a</em><sub>t</sub><sup>c</sup>)</strong>,
+					\(p_t = \mathrm{Preview}_e(o_t, a_t^c)\),
 					and the frozen multimodal agent jointly outputs a structured review and execution decision
-					<strong>(<em>r</em><sub>t</sub>, <em>d</em><sub>t</sub>)</strong>. The controller executes
-					<strong><em>d</em><sub>t</sub></strong> and returns an execution receipt <strong><em>z</em><sub>t</sub></strong>
-					along with the next observation <strong><em>o</em><sub>t+1</sub></strong>:
+					\((r_t, d_t)\). The controller executes
+					\(d_t\) and returns an execution receipt \(z_t\)
+					along with the next observation \(o_{t+1}\):
 				</p>
-				<p class="equation-banner">
-					<strong><em>o</em><sub>t</sub> &rarr; <em>a</em><sub>t</sub><sup>c</sup> &rarr; <em>p</em><sub>t</sub> &rarr; (<em>r</em><sub>t</sub>, <em>d</em><sub>t</sub>) &rarr; <em>z</em><sub>t</sub> &rarr; <em>o</em><sub>t+1</sub></strong>
-				</p>
+				<div class="equation-banner" role="region" aria-label="RUA Control Cycle equation">
+					<div class="equation-main">
+						\[o_t \;\longrightarrow\; a_t^c \;\longrightarrow\; p_t \;\longrightarrow\; (r_t,\, d_t) \;\longrightarrow\; z_t \;\longrightarrow\; o_{t+1}\]
+					</div>
+					<div class="equation-legend" aria-hidden="true">
+						<span>Observe</span>
+						<span>Propose</span>
+						<span>Preview</span>
+						<span>Review &amp; Decide</span>
+						<span>Execute</span>
+						<span>Next State</span>
+					</div>
+				</div>
 
-				<div class="feature-grid">
-					<article class="feature-card">
-						<div class="feature-icon">&#9678;</div>
+				<div class="method-pillars">
+					<article class="pillar-card pillar-blue">
+						<div class="pillar-header">
+							<span class="pillar-icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M21 12a9 9 0 1 1-2.64-6.36" />
+									<polyline points="21 3 21 9 15 9" />
+									<circle cx="12" cy="12" r="2.2" />
+								</svg>
+							</span>
+							<span class="pillar-tag">01 &middot; Control Loop</span>
+						</div>
 						<h4>RUA Control Cycle</h4>
-						<p>Separates proposal from execution so the agent inspects the exact prepared candidate before the robot moves.</p>
-						<ul>
-							<li>Frozen GPT-6 Astra + frozen &pi;<sub>0.5</sub></li>
-							<li><code>prepare_only</code> candidate retention</li>
-							<li>Bounded corrections: 1&ndash;5 steps, &le;0.05 m, &le;0.35 rad</li>
+						<p class="pillar-desc">Decouples proposal from execution so the frozen agent inspects each candidate before the robot moves.</p>
+						<div class="pillar-formula">
+							<code>prepare_only</code> \(\;\rightarrow\; p_t \;\rightarrow\; (r_t, d_t)\)
+						</div>
+						<ul class="pillar-points">
+							<li>Frozen GPT-6 Astra + frozen \(\pi_{0.5}\) VLA</li>
+							<li>Zero-step candidate retention prior to motion</li>
+							<li>Bounded corrections: \(1\text{–}5\) steps, \(\le 0.05\,\mathrm{m}\), \(\le 0.35\,\mathrm{rad}\)</li>
 						</ul>
 					</article>
-					<article class="feature-card">
-						<div class="feature-icon">&#9672;</div>
+
+					<article class="pillar-card pillar-indigo">
+						<div class="pillar-header">
+							<span class="pillar-icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+									<polygon points="12 3 21 8 12 13 3 8 12 3" />
+									<polyline points="3 12.5 12 17.5 21 12.5" />
+									<polyline points="3 17 12 22 21 17" />
+								</svg>
+							</span>
+							<span class="pillar-tag">02 &middot; Memory Schema</span>
+						</div>
 						<h4>Unified Cycle Schema</h4>
-						<p>Stores offline reference cycles and online interactions as <code>c_t = (o_t, a_t^c, p_t, r_t, d_t, z_t, o_{t+1}; m_t)</code>.</p>
-						<ul>
-							<li>Distinguishes proposal, decision, and receipt</li>
-							<li>Dual review: past outcome + candidate fit</li>
-							<li>Retains delayed physical effects &amp; slips</li>
+						<p class="pillar-desc">Encodes offline reference demonstrations and online rollout history in one cycle-level record.</p>
+						<div class="pillar-formula">
+							\(c_t = (o_t, a_t^c, p_t, r_t, d_t, z_t, o_{t+1};\, m_t)\)
+						</div>
+						<ul class="pillar-points">
+							<li>Separates proposal, decision, and controller receipt</li>
+							<li>Dual review of prior outcome &amp; candidate fit</li>
+							<li>Preserves delayed physical effects and slips</li>
 						</ul>
 					</article>
-					<article class="feature-card">
-						<div class="feature-icon">&#9671;</div>
+
+					<article class="pillar-card pillar-teal">
+						<div class="pillar-header">
+							<span class="pillar-icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="4" width="18" height="6" rx="1.8" />
+									<rect x="3" y="14" width="18" height="6" rx="1.8" />
+									<line x1="7" y1="7" x2="11" y2="7" />
+									<line x1="7" y1="17" x2="14" y2="17" />
+								</svg>
+							</span>
+							<span class="pillar-tag">03 &middot; Context Budget</span>
+						</div>
 						<h4>Bounded Working Context</h4>
-						<p>Assembles proposal context <em>C</em><sub>t</sub><sup>prop</sup> and review context <em>C</em><sub>t</sub><sup>review</sup> within the multimodal budget.</p>
-						<ul>
-							<li>Prioritizes recent execution evidence</li>
-							<li>Preserves source &amp; temporal metadata</li>
-							<li>Embodiment adapters for RoboDojo &amp; LIBERO</li>
+						<p class="pillar-desc">Retrieves compact, task-relevant history tailored to proposal and review within token budgets.</p>
+						<div class="pillar-formula">
+							\(C_t^{\mathrm{prop}}\) &nbsp;&amp;&nbsp; \(C_t^{\mathrm{review}}\)
+						</div>
+						<ul class="pillar-points">
+							<li>Prioritizes recent execution evidence &amp; outcomes</li>
+							<li>Retains source and temporal cycle metadata</li>
+							<li>Plug-and-play adapters for RoboDojo &amp; LIBERO</li>
 						</ul>
 					</article>
 				</div>
@@ -313,12 +365,12 @@
 				<p>
 					We evaluate EMERGE-ICL on ten RoboDojo manipulation tasks (50 episodes across five initial states per
 					task) and across all four Standard LIBERO suites (2,000 episodes total), using frozen GPT-6 Astra as
-					the multimodal agent and frozen &pi;<sub>0.5</sub> as the VLA backend.
+					the multimodal agent and frozen \(\pi_{0.5}\) as the VLA backend.
 				</p>
 				<div class="metric-grid">
 					<div class="metric"><strong>69.90</strong><span>RoboDojo mean<br />progress (10 tasks)</span></div>
 					<div class="metric"><strong>98.3%</strong><span>LIBERO success<br />(2,000 episodes)</span></div>
-					<div class="metric"><strong>+3.2%</strong><span>LIBERO-Long gain<br />over &pi;<sub>0.5</sub></span></div>
+					<div class="metric"><strong>+3.2%</strong><span>LIBERO-Long gain<br />over \(\pi_{0.5}\)</span></div>
 					<div class="metric"><strong>92%</strong><span>Real-robot test-tube<br />(91% towel folding)</span></div>
 					<div class="metric"><strong>&minus;11.3%</strong><span>Control steps<br />with preview</span></div>
 				</div>
@@ -329,7 +381,7 @@
 						<thead>
 							<tr>
 								<th rowspan="2">Task</th>
-								<th rowspan="2">&pi;<sub>0.5</sub></th>
+								<th rowspan="2">\(\pi_{0.5}\)</th>
 								<th colspan="2">GPT-as-Policy</th>
 								<th colspan="2">RoboICL</th>
 								<th rowspan="2">Physical<br />RSI</th>
@@ -380,8 +432,8 @@
 						<tbody>
 							<tr class="table-group"><th colspan="6">End-to-end policies and world-action models</th></tr>
 							<tr><td>OpenVLA</td><td>79.2</td><td>84.7</td><td>88.4</td><td>53.7</td><td>76.5</td></tr>
-							<tr><td>&pi;<sub>0</sub></td><td>95.8</td><td>96.8</td><td>98.8</td><td>85.2</td><td>94.2</td></tr>
-							<tr><td>&pi;<sub>0.5</sub></td><td>98.0</td><td>98.8</td><td>98.2</td><td>92.4</td><td>96.8</td></tr>
+							<tr><td>\(\pi_0\)</td><td>95.8</td><td>96.8</td><td>98.8</td><td>85.2</td><td>94.2</td></tr>
+							<tr><td>\(\pi_{0.5}\)</td><td>98.0</td><td>98.8</td><td>98.2</td><td>92.4</td><td>96.8</td></tr>
 							<tr><td>AtomicVLA<sup>*</sup></td><td>97.2</td><td>98.8</td><td>98.8</td><td>96.2</td><td>97.8</td></tr>
 							<tr><td>Cosmos Policy</td><td>98.2</td><td>98.1</td><td class="best">100.0</td><td>97.6</td><td>98.5</td></tr>
 							<tr class="table-group"><th colspan="6">Harness-based robot-use agents</th></tr>
@@ -401,7 +453,7 @@
 				</div>
 				<p class="media-caption">
 					Success rates (%) on Standard LIBERO suites. Gains in parentheses are relative to the frozen
-					&pi;<sub>0.5</sub> baseline. EMERGE-ICL improves on every suite, achieving the highest listed scores
+					\(\pi_{0.5}\) baseline. EMERGE-ICL improves on every suite, achieving the highest listed scores
 					on Goal (98.8%) and Spatial (99.4%) and its largest gain on Long (+3.2 pp).
 				</p>
 
@@ -422,18 +474,18 @@
 					Folding</strong> (folding a purple towel twice into a quarter) and <strong>Test-Tube Transfer</strong>
 					(transferring two test tubes from a rack into a holder)&mdash;with 100 real-world trials per task.
 					EMERGE-ICL reaches <strong>91%</strong> on towel folding and <strong>92%</strong> on test-tube
-					transfer, outperforming the direct &pi;<sub>0.5</sub> baseline (82% and 78%, respectively).
+					transfer, outperforming the direct \(\pi_{0.5}\) baseline (82% and 78%, respectively).
 				</p>
 				<figure class="paper-figure">
 					<img src="images/paper/real_world.png" alt="Context-guided action review on physical robots for towel folding and test-tube transfer." />
-					<figcaption>Context-guided action review on physical robots. (a) Folding a towel twice: review flags an off-track folded-edge candidate and applies a 5-step local correction (&Delta;x = &minus;0.05 m) before resuming &pi;<sub>0.5</sub>. (b) Transferring two test tubes: review detects a tilted tube during insertion and applies a bounded local correction before completing both transfers.</figcaption>
+					<figcaption>Context-guided action review on physical robots. (a) Folding a towel twice: review flags an off-track folded-edge candidate and applies a 5-step local correction (\(\Delta x = -0.05\,\mathrm{m}\)) before resuming \(\pi_{0.5}\). (b) Transferring two test tubes: review detects a tilted tube during insertion and applies a bounded local correction before completing both transfers.</figcaption>
 				</figure>
 				<figure class="paper-figure">
 					<img src="images/paper/real_world_rates.png" alt="Stage-wise task completion rates and disturbance robustness across object size, camera viewpoint, and random placement." />
 					<figcaption>Real-robot sub-task completion and robustness analysis (100 trials per condition). Left: stage-wise completion under nominal conditions for (a) towel folding and (b) test-tube transfer. Right: robustness under &minus;20% object size variation, camera viewpoint change, and randomized initial placement.</figcaption>
 				</figure>
 				<div class="disturbance-list">
-					<span><strong>91% / 92%</strong> nominal success<br />(vs. 82% / 78% &pi;<sub>0.5</sub>)</span>
+					<span><strong>91% / 92%</strong> nominal success<br />(vs. 82% / 78% \(\pi_{0.5}\))</span>
 					<span><strong>86% / 84%</strong> &minus;20% object<br />size variation</span>
 					<span><strong>85% / 87%</strong> camera<br />viewpoint change</span>
 					<span><strong>83% / 85%</strong> randomized<br />initial placement</span>
@@ -449,7 +501,7 @@
 					leftmost pad. Without preview, the agent accepts a 12-step transfer and only discovers the lateral
 					offset afterward, requiring a post-hoc geometric shift (62 control steps). With geometric preview,
 					the projected release point immediately reveals a 6 cm offset before lowering, prompting a bounded
-					5-step leftward adjustment (&Delta;x = &minus;0.05 m) and completing the same segment in <strong>55
+					5-step leftward adjustment (\(\Delta x = -0.05\,\mathrm{m}\)) and completing the same segment in <strong>55
 					control steps</strong> (<strong>11.3% fewer steps</strong>).
 				</p>
 				<figure class="paper-figure">
@@ -464,7 +516,7 @@
 					reveal closed empty fingers on the right hem while the left hand retains the cloth. Rather than
 					letting the VLA lift an empty hand, EMERGE-ICL opens the right gripper, executes a bounded
 					<code>move_linear</code> realignment, re-closes, verifies fabric between the fingertips, and
-					resumes &pi;<sub>0.5</sub> folding.
+					resumes \(\pi_{0.5}\) folding.
 				</p>
 				<figure class="paper-figure">
 					<img src="images/paper/case_study_recovery.png" alt="Execution evidence guiding missed right-hem grasp recovery during cloth folding." />
